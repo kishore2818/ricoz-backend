@@ -122,10 +122,17 @@ const generateLPReportPDF = async (reportData) => {
     const boxW = 120;
     const boxH = 55;
 
+    const formatINR = (num) => {
+      if (!num) return 'INR 0';
+      if (Math.abs(num) >= 1e7) return `INR ${(num / 1e7).toFixed(1)} Cr`;
+      if (Math.abs(num) >= 1e5) return `INR ${(num / 1e5).toFixed(1)} L`;
+      return `INR ${Number(num).toLocaleString('en-IN')}`;
+    };
+
     const metrics = [
-      { label: 'Total Portfolio Val', val: `$${(totalPortfolioValuation / 1e6).toFixed(1)}M` },
-      { label: 'QoQ Val Change', val: `${totalValuationDelta >= 0 ? '+' : ''}$${(totalValuationDelta / 1e6).toFixed(1)}M` },
-      { label: 'Total Revenue', val: `$${(totalRevenue / 1e6).toFixed(1)}M` },
+      { label: 'Total Portfolio Val', val: formatINR(totalPortfolioValuation) },
+      { label: 'QoQ Val Change', val: `${totalValuationDelta >= 0 ? '+' : ''}${formatINR(totalValuationDelta)}` },
+      { label: 'Total Revenue', val: formatINR(totalRevenue) },
       { label: 'Active Companies', val: `${companies.length}` }
     ];
 
@@ -133,7 +140,7 @@ const generateLPReportPDF = async (reportData) => {
       const bx = 40 + idx * (boxW + 10);
       doc.rect(bx, startY, boxW, boxH).fillAndStroke(LIGHT_BG, BORDER);
       doc.fontSize(9).fillColor(MUTED).text(m.label, bx + 10, startY + 10, { width: boxW - 20 });
-      doc.fontSize(14).fillColor(NAVY).text(m.val, bx + 10, startY + 28, { width: boxW - 20 });
+      doc.fontSize(12).fillColor(NAVY).text(m.val, bx + 10, startY + 28, { width: boxW - 20 });
     });
 
     doc.y = startY + boxH + 20;
@@ -154,7 +161,7 @@ const generateLPReportPDF = async (reportData) => {
     doc.fontSize(9).fillColor('#FFFFFF');
     doc.text('Company Name', 50, tableTop + 5);
     doc.text('Industry', 200, tableTop + 5);
-    doc.text('Invested ($)', 320, tableTop + 5);
+    doc.text('Invested (INR)', 320, tableTop + 5);
     doc.text('Current Valuation', 410, tableTop + 5);
     doc.text('Status', 500, tableTop + 5);
 
@@ -169,8 +176,8 @@ const generateLPReportPDF = async (reportData) => {
       doc.fontSize(9).fillColor(SLATE);
       doc.text(comp.name, 50, curY + 5, { width: 140, lineBreak: false });
       doc.text(comp.industry, 200, curY + 5, { width: 110, lineBreak: false });
-      doc.text(`$${(comp.initialInvestmentAmount / 1e6).toFixed(1)}M`, 320, curY + 5);
-      doc.text(`$${(curVal / 1e6).toFixed(1)}M`, 410, curY + 5);
+      doc.text(formatINR(comp.initialInvestmentAmount), 320, curY + 5);
+      doc.text(formatINR(curVal), 410, curY + 5);
       doc.text(comp.reportingStatus, 500, curY + 5);
 
       curY += 20;

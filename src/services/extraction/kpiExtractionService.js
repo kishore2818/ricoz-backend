@@ -226,7 +226,11 @@ const processDocumentExtraction = async (documentId, userId) => {
         documentId: doc._id,
         status: 'Needs Review',
         executiveSummary: extractedData.narratives && extractedData.narratives[0] ? extractedData.narratives[0].summaryText : `${company.name} completed ${doc.reportingQuarter} ${doc.reportingYear} operational period.`,
-        financialHighlights: kpiDocs.filter(k => k.extractedValue !== null).map(k => `${k.metricName}: ${k.unitOrCurrency === 'USD' ? '$' : ''}${Number(k.extractedValue).toLocaleString()} ${k.unitOrCurrency !== 'USD' ? k.unitOrCurrency : ''}`),
+        financialHighlights: kpiDocs.filter(k => k.extractedValue !== null).map(k => {
+          const sym = (k.unitOrCurrency === 'INR' || !k.unitOrCurrency || k.unitOrCurrency === 'USD') ? '₹' : '';
+          const suffix = (k.unitOrCurrency && k.unitOrCurrency !== 'USD' && k.unitOrCurrency !== 'INR') ? ` ${k.unitOrCurrency}` : '';
+          return `${k.metricName}: ${sym}${Number(k.extractedValue).toLocaleString('en-IN')}${suffix}`;
+        }),
         operationalHighlights: (extractedData.narratives || []).slice(0, 3).map(n => `${n.sectionTitle}: ${n.summaryText}`)
       },
       { upsert: true, new: true }
