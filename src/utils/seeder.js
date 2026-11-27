@@ -13,24 +13,36 @@ const seedInitialData = async () => {
           email: 'admin@apexpe.com',
           password: 'Password123!',
           role: 'Admin',
-          department: 'Executive Committee & Fund Operations'
+          department: 'Executive Committee & Fund Operations',
+          isApproved: true,
+          approvalStatus: 'Approved'
         },
         {
           name: 'Marcus Vance (Analyst)',
           email: 'analyst@apexpe.com',
           password: 'Password123!',
           role: 'Analyst',
-          department: 'Private Equity Investment & IR'
+          department: 'Private Equity Investment & IR',
+          isApproved: true,
+          approvalStatus: 'Approved'
         },
         {
           name: 'Elena Rostova (Reviewer)',
           email: 'reviewer@apexpe.com',
           password: 'Password123!',
           role: 'Reviewer',
-          department: 'Audit & Compliance Committee'
+          department: 'Audit & Compliance Committee',
+          isApproved: true,
+          approvalStatus: 'Approved'
         }
       ]);
       console.log('[Seeder] Default users created.');
+    } else {
+      // Ensure existing default users have isApproved set
+      await User.updateMany(
+        { email: { $in: ['admin@apexpe.com', 'analyst@apexpe.com', 'reviewer@apexpe.com'] }, isApproved: { $ne: true } },
+        { $set: { isApproved: true, approvalStatus: 'Approved' } }
+      );
     }
 
     const fundCount = await Fund.countDocuments();

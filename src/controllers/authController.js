@@ -3,10 +3,10 @@ const User = require('../models/User');
 
 const register = async (req, res, next) => {
   try {
-    const result = await authService.registerUser(req.body);
+    const result = await authService.registerUser(req.body, req.user);
     res.status(201).json({
       success: true,
-      message: 'User registered successfully',
+      message: result.message || 'User registered successfully',
       data: result
     });
   } catch (error) {
@@ -48,10 +48,38 @@ const getAllUsers = async (req, res, next) => {
   }
 };
 
+const approveUser = async (req, res, next) => {
+  try {
+    const result = await authService.approveUser(req.params.id, req.user._id);
+    res.status(200).json({
+      success: true,
+      message: 'User account approved and activated successfully',
+      data: result
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const rejectUser = async (req, res, next) => {
+  try {
+    const result = await authService.rejectUser(req.params.id, req.user._id);
+    res.status(200).json({
+      success: true,
+      message: 'User account registration rejected',
+      data: result
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   register,
   login,
   getMe,
-  getAllUsers
+  getAllUsers,
+  approveUser,
+  rejectUser
 };
 

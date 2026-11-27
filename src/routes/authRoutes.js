@@ -11,6 +11,8 @@ router.post('/register', authLimiter, validate(registerSchema), authController.r
 router.post('/login', authLimiter, validate(loginSchema), authController.login);
 router.get('/me', protect, authController.getMe);
 router.get('/users', protect, authorize('Admin'), authController.getAllUsers);
+router.put('/users/:id/approve', protect, authorize('Admin'), authController.approveUser);
+router.put('/users/:id/reject', protect, authorize('Admin'), authController.rejectUser);
 
 module.exports = router;
 
