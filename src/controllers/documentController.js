@@ -176,8 +176,77 @@ const deleteDocument = async (req, res, next) => {
   }
 };
 
+const uploadBatchDocuments = async (req, res, next) => {
+  try {
+    const files = req.files || [];
+    if (files.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'No files uploaded'
+      });
+    }
+
+    const { fundId, companyId, reportingQuarter, reportingYear } = req.body;
+    if (!fundId || !companyId || !reportingQuarter || !reportingYear) {
+      files.forEach((f) => {
+        if (fs.existsSync(f.path)) fs.unlinkSync(f.path);
+      });
+      return res.status(400).json({
+        success: false,
+        message: 'Missing required metadata: fundId, companyId, reportingQuarter, and reportingYear are required.'
+      });
+    }
+
+    const yearInt = parseInt(reportingYear, 10);
+    const createdDocs = [];
+
+    for (const file of files) {
+      const newDoc = await Document.create({
+        originalName: file.originalname,
+        fileName: file.filename,
+        filePath: file.path,
+        mimeType: file.mimetype,
+        fileSize: file.size,
+        fundId,
+        companyId,
+        reportingQuarter,
+        reportingYear: yearInt,
+        status: 'Uploaded',
+        uploadedBy: req.user._id
+      });
+
+      await logAudit({
+        userId: req.user._id,
+        action: 'CREATE',
+        entityType: 'Document',
+        entityId: newDoc._id,
+        correctedValue: { fileName: newDoc.fileName, originalName: newDoc.originalName },
+        reason: 'Batch quarterly report file uploaded',
+        req
+      });
+
+      createdDocs.push(newDoc);
+    }
+
+    res.status(201).json({
+      success: true,
+      count: createdDocs.length,
+      message: `${createdDocs.length} document(s) uploaded successfully`,
+      data: createdDocs
+    });
+  } catch (error) {
+    if (req.files) {
+      req.files.forEach((f) => {
+        if (fs.existsSync(f.path)) fs.unlinkSync(f.path);
+      });
+    }
+    next(error);
+  }
+};
+
 module.exports = {
   uploadDocument,
+  uploadBatchDocuments,
   getDocuments,
   getDocumentById,
   processDocument,

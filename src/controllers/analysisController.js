@@ -5,6 +5,7 @@ const Risk = require('../models/Risk');
 const QuarterlyAnalysis = require('../models/QuarterlyAnalysis');
 const Document = require('../models/Document');
 const { processDocumentExtraction } = require('../services/extraction/kpiExtractionService');
+const { detectAnomalies } = require('../services/analytics/anomalyService');
 
 const getAnalysisByCompanyId = async (req, res, next) => {
   try {
@@ -23,6 +24,13 @@ const getAnalysisByCompanyId = async (req, res, next) => {
       QuarterlyAnalysis.findOne(filter).populate('documentId', 'originalName status createdAt')
     ]);
 
+    const anomalies = await detectAnomalies({
+      kpis,
+      companyId,
+      reportingQuarter: quarter,
+      reportingYear: year
+    });
+
     res.status(200).json({
       success: true,
       data: {
@@ -31,7 +39,8 @@ const getAnalysisByCompanyId = async (req, res, next) => {
         valuations,
         narratives,
         risks,
-        summary
+        summary,
+        anomalies
       }
     });
   } catch (error) {
@@ -55,6 +64,13 @@ const getAnalysisByDocumentId = async (req, res, next) => {
       QuarterlyAnalysis.findOne({ documentId })
     ]);
 
+    const anomalies = await detectAnomalies({
+      kpis,
+      companyId: doc.companyId._id,
+      reportingQuarter: doc.reportingQuarter,
+      reportingYear: doc.reportingYear
+    });
+
     res.status(200).json({
       success: true,
       data: {
@@ -63,7 +79,8 @@ const getAnalysisByDocumentId = async (req, res, next) => {
         valuations,
         narratives,
         risks,
-        summary
+        summary,
+        anomalies
       }
     });
   } catch (error) {

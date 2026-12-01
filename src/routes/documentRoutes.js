@@ -9,6 +9,7 @@ const { uploadLimiter } = require('../middleware/rateLimiter');
 router.use(protect);
 
 router.post('/upload', authorize('Admin', 'Analyst'), uploadLimiter, upload.single('file'), documentController.uploadDocument);
+router.post('/upload-batch', authorize('Admin', 'Analyst'), uploadLimiter, upload.array('files', 10), documentController.uploadBatchDocuments);
 router.get('/', documentController.getDocuments);
 router.get('/:id', documentController.getDocumentById);
 router.post('/:id/process', authorize('Admin', 'Analyst'), documentController.processDocument);
