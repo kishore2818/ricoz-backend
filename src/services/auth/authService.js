@@ -85,16 +85,16 @@ const loginUser = async ({ email, password }) => {
   const isApproved = user.isApproved ?? isLegacyOrAdmin;
   const status = user.approvalStatus || (isApproved ? 'Approved' : 'Pending');
 
+  if (status === 'Rejected') {
+    const error = new Error('Your account request has been rejected by an Administrator.');
+    error.statusCode = 403;
+    throw error;
+  }
+
   if (!isApproved || status === 'Pending') {
     const error = new Error('Your account is pending Administrator approval. Access will be activated once an Executive Administrator verifies and approves your registration.');
     error.statusCode = 403;
     error.approvalPending = true;
-    throw error;
-  }
-
-  if (status === 'Rejected') {
-    const error = new Error('Your account request has been rejected by an Administrator.');
-    error.statusCode = 403;
     throw error;
   }
 

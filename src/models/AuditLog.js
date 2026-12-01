@@ -9,12 +9,12 @@ const auditLogSchema = new mongoose.Schema(
     },
     action: {
       type: String,
-      enum: ['CREATE', 'UPDATE', 'DELETE', 'EXTRACT', 'APPROVE', 'REJECT', 'GENERATE_REPORT'],
+      enum: ['CREATE', 'UPDATE', 'DELETE', 'EXTRACT', 'APPROVE', 'REJECT', 'GENERATE_REPORT', 'REGISTER'],
       required: true
     },
     entityType: {
       type: String,
-      enum: ['Fund', 'PortfolioCompany', 'Document', 'ExtractedKPI', 'Valuation', 'OperationalInsight', 'Risk', 'InvestorReport'],
+      enum: ['User', 'Fund', 'PortfolioCompany', 'Document', 'ExtractedKPI', 'Valuation', 'OperationalInsight', 'Risk', 'InvestorReport'],
       required: true
     },
     entityId: {
@@ -46,6 +46,7 @@ const auditLogSchema = new mongoose.Schema(
 );
 
 auditLogSchema.index({ entityType: 1, entityId: 1, createdAt: -1 });
+auditLogSchema.index({ createdAt: -1 });
 
 module.exports = mongoose.model('AuditLog', auditLogSchema);
 
